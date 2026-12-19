@@ -6,6 +6,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 OpenShorts is an AI-powered vertical video generator that turns long YouTube videos or local uploads into short 9:16 clips for TikTok, Instagram Reels and YouTube Shorts. Google Gemini 3.1 Flash-Lite (`gemini-3.1-flash-lite`, overridable with `GEMINI_MODEL`) picks the viral moments and writes the titles. It ships as self-host (BYOK) and as a Cloud edition (`BILLING_ENABLED`, code under `cloud/`).
 
+## rustclips fork: subscription mode
+
+This repository is rustclips, a fork of OpenShorts whose point is running the
+pipeline without per-token API bills. `subscription_llm.py` answers every
+Gemini call through an OpenAI-compatible endpoint (Hermes Agent's API server,
+logged in to the user's ChatGPT/Claude/Nous subscription) when
+`LLM_PROVIDER=hermes|subscription` or `LLM_ALL_STAGES=1`. Read
+`docs/subscription-mode.md` before touching it.
+
+- **Never call `genai.Client(...)` directly.** Build clients with
+  `subscription_llm.client_for(api_key, genai.Client)`;
+  `tests/test_subscription_llm.py` fails on a direct call.
+- A new Gemini feature used through the client (a config field, a part type)
+  needs a mapping in `subscription_llm` or an explicit
+  `UnsupportedInSubscriptionMode`, never a silent drop that changes the answer.
+- Keep upstream mergeable: small edits in upstream files, new logic in new
+  modules. `upstream` remote: https://github.com/mutonby/openshorts.
+
 ## Development Commands
 
 ```bash

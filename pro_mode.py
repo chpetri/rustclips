@@ -27,6 +27,7 @@ The clean pro file is a recut like any other (``recut_<ts>_...``, with the
 kept stretches in the clip's ``recipe``), so captions, hook, watermark and the
 clip editor treat it as they treat a manual trim.
 """
+import subscription_llm
 import json
 import os
 import re
@@ -543,7 +544,7 @@ def _ask_model(prompt, api_key):
         from google.genai import types as genai_types
         # Keep the client in a name: one built inline is closed before its call
         # is sent ("client has been closed").
-        client = genai.Client(api_key=api_key)
+        client = subscription_llm.client_for(api_key, genai.Client)
         response = client.models.generate_content(
             model=os.environ.get("GEMINI_MODEL") or "gemini-3.1-flash-lite",
             contents=[prompt],

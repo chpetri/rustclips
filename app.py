@@ -1,5 +1,6 @@
 import os
 import llm_backend
+import subscription_llm
 import re
 import sys
 import uuid
@@ -45,6 +46,7 @@ from jsonfile import write_json_atomic
 import fdlimit
 
 load_dotenv()
+subscription_llm.ensure_key_env()  # .env may have just turned subscription mode on
 
 # A soft limit of 1024 descriptors runs out under load (client sockets, job
 # pipes, served files) and uvicorn then refuses every new connection.
@@ -6797,7 +6799,11 @@ async def process_endpoint(
     # probe above already gets this right.
     cmd = [sys.executable, "-u", "main.py"] # -u for unbuffered
     env = child_env()
-    if api_key:
+    if subscription_llm.enabled():
+        # Every Gemini call of the job goes to the subscription endpoint; the
+        # placeholder only lets main.py's "is there a key?" checks pass.
+        env["GEMINI_API_KEY"] = subscription_llm.KEY_PLACEHOLDER
+    elif api_key:
         env["GEMINI_API_KEY"] = api_key # Override with key from request
     else:
         env.pop("GEMINI_API_KEY", None)  # local-LLM job: main.py must not find a stale key

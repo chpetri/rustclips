@@ -31,13 +31,23 @@ import httpx
 from pydantic import BaseModel
 
 DEFAULT_MODEL = "llama3.1:8b"
+# Hermes Agent's OpenAI-compatible API server (``hermes gateway`` with
+# API_SERVER_ENABLED=true). ``LLM_PROVIDER=hermes`` uses these unless
+# LLM_BASE_URL / LLM_MODEL say otherwise; see subscription_llm.py.
+HERMES_BASE_URL = "http://127.0.0.1:8642/v1"
+HERMES_MODEL = "hermes-agent"
+SUBSCRIPTION_PROVIDERS = ("hermes", "subscription", "abo")
 DEFAULT_TIMEOUT = 600.0  # local models on CPU are slow; a scoring batch can take minutes
+
+
+def _explicit() -> str:
+    return (os.environ.get("LLM_PROVIDER") or "").strip().lower()
 
 
 def provider() -> str:
     """``"openai"`` when a compatible endpoint is configured, else ``"gemini"``."""
-    explicit = (os.environ.get("LLM_PROVIDER") or "").strip().lower()
-    if explicit in ("openai", "ollama", "local", "openai-compatible"):
+    explicit = _explicit()
+    if explicit in ("openai", "ollama", "local", "openai-compatible") + SUBSCRIPTION_PROVIDERS:
         return "openai"
     if explicit == "gemini":
         return "gemini"
@@ -45,11 +55,17 @@ def provider() -> str:
 
 
 def base_url() -> str:
-    return (os.environ.get("LLM_BASE_URL") or "").strip().rstrip("/")
+    url = (os.environ.get("LLM_BASE_URL") or "").strip().rstrip("/")
+    if not url and _explicit() == "hermes":
+        return HERMES_BASE_URL
+    return url
 
 
 def model_name() -> str:
-    return (os.environ.get("LLM_MODEL") or "").strip() or DEFAULT_MODEL
+    explicit = (os.environ.get("LLM_MODEL") or "").strip()
+    if explicit:
+        return explicit
+    return HERMES_MODEL if _explicit() == "hermes" else DEFAULT_MODEL
 
 
 def active() -> bool:
@@ -61,7 +77,9 @@ def describe() -> Optional[dict]:
     """What ``/api/config`` tells the dashboard, or ``None`` when inactive."""
     if not active():
         return None
-    return {"provider": "openai", "model": model_name(), "baseUrl": base_url()}
+    import subscription_llm  # local import: subscription_llm imports this module
+    return {"provider": "openai", "model": model_name(), "baseUrl": base_url(),
+            "allStages": subscription_llm.enabled()}
 
 
 def _timeout() -> float:

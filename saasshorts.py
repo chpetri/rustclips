@@ -12,6 +12,7 @@ Pipeline:
   7. Composite final video with subtitles (FFmpeg)
 """
 
+import subscription_llm
 import os
 import re
 import json
@@ -58,7 +59,7 @@ def research_saas_online(url: str, gemini_key: str) -> dict:
 
     print(f"[SaaSShorts] 🔍 Researching {url} across the web (Google Search grounding)...")
 
-    client = genai.Client(api_key=gemini_key)
+    client = subscription_llm.client_for(gemini_key, genai.Client)
 
     # Extract domain name for search queries
     domain = url.replace("https://", "").replace("http://", "").split("/")[0]
@@ -278,7 +279,7 @@ def analyze_saas(scraped_data: dict, gemini_key: str, web_research: dict = None)
 
     print(f"[SaaSShorts] 🧠 Analyzing {scraped_data['url']} (with web research)...")
 
-    client = genai.Client(api_key=gemini_key)
+    client = subscription_llm.client_for(gemini_key, genai.Client)
 
     # Build web research context
     research_context = ""
@@ -414,7 +415,7 @@ def generate_scripts(
     lang_name = "Spanish" if language == "es" else "English"
     print(f"[SaaSShorts] 📝 Generating {num_scripts} scripts ({style}, {lang_name})...")
 
-    client = genai.Client(api_key=gemini_key)
+    client = subscription_llm.client_for(gemini_key, genai.Client)
 
     style_guide = {
         "ugc": "Natural, authentic UGC style. Person talking to camera like sharing a discovery with a friend. Casual, genuine.",

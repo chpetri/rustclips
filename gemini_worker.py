@@ -1,3 +1,4 @@
+import subscription_llm
 import argparse
 import json
 import mimetypes
@@ -14,6 +15,7 @@ from clip_selection import (clip_count_targets, clip_duration_bounds,
                             lookup_model_prices)
 
 load_dotenv()
+subscription_llm.ensure_key_env()  # .env may have just turned subscription mode on
 
 
 # --- Structured output schemas (passed as response_schema so the API
@@ -603,7 +605,7 @@ def main() -> int:
         payload = json.load(f)
 
     model_name = args.model
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
     config = _config_for_strategy(args.strategy, args.mode, model_name)
     language = str(payload.get("language") or "unknown")
 

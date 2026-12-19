@@ -29,6 +29,7 @@ popular video is fetched once.
 """
 from __future__ import annotations
 
+import subscription_llm
 import asyncio
 import json
 import llm_route  # LLM_ROUTE_TEXT: optional xAI for the text-only JSON calls
@@ -866,7 +867,7 @@ def _thinking_config(types):
 def _generate(prompt: str) -> dict:
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=_gemini_key())
+    client = subscription_llm.client_for(_gemini_key(), genai.Client)
     resp = llm_route.respond(
         "text", prompt,
         lambda: client.models.generate_content(
