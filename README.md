@@ -35,6 +35,7 @@ What changes:
 | Silent videos, AI editor | Gemini video upload | your subscription, video as stills |
 | AI thumbnails (image generation) | Gemini API key | still needs a Gemini key |
 | Transcription, tracking, rendering | local | local |
+| Upload-Post key | required before the dashboard makes clips | optional, only for posting |
 
 Details, limits and the security notes: **[docs/subscription-mode.md](docs/subscription-mode.md)**.
 
