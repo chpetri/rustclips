@@ -1,3 +1,4 @@
+import subscription_llm
 import io
 import os
 import uuid
@@ -75,7 +76,7 @@ def analyze_video_for_titles(api_key, video_path, transcript=None):
     else:
         print("🎬 [Thumbnail] Using pre-computed transcript (Whisper already done)...")
 
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
     frames = _frame_parts(video_path)
     language = transcript.get("language", "en")
     segments = transcript.get("segments", [])
@@ -200,7 +201,7 @@ def refine_titles(api_key, context, user_message, conversation_history=None):
     """
     Takes video context + user feedback and returns refined title suggestions.
     """
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
 
     history_text = ""
     if conversation_history:
@@ -667,7 +668,7 @@ def generate_thumbnail(api_key, title, session_id, face_image_path=None, bg_imag
     person reference when the user picked a frame instead of uploading a photo.
     Returns [{"url", "text", "why"}] (only the ones that rendered).
     """
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
     output_dir = os.path.join("output", "thumbnails", session_id)
     os.makedirs(output_dir, exist_ok=True)
 
@@ -739,7 +740,7 @@ def generate_youtube_description(api_key, title, transcript_segments, language, 
     Uses Gemini to generate a YouTube description with chapter markers from transcript segments.
     Returns: { "description": "full description text with chapters" }
     """
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
 
     # Format segments for the prompt
     formatted_segments = []

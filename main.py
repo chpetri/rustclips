@@ -1,3 +1,4 @@
+import subscription_llm
 import os
 # OpenCV sizes its video decoder to every core, and a seek + read then decodes
 # as many frames past the one asked as it has threads, on top of the pool's own
@@ -59,6 +60,7 @@ warnings.filterwarnings("ignore", category=UserWarning, module='google.protobuf'
 
 # Load environment variables
 load_dotenv()
+subscription_llm.ensure_key_env()  # .env may have just turned subscription mode on
 
 # --- Constants ---
 ASPECT_RATIO = 9 / 16
@@ -3210,14 +3212,16 @@ def _run_stage_split(client, model_name, items, build_prompt, schema, key, costs
 
 def score_batch_size():
     """Transcript windows per scoring call: ``LLM_SCORE_BATCH`` if set, else
-    8 for Gemini (1M context) and 3 for an OpenAI-compatible server."""
+    8 for Gemini (1M context) and for subscription mode (frontier models behind
+    Hermes; fewer, larger calls spare the plan's usage limits), and 3 for any
+    other OpenAI-compatible server (local contexts are 4-8k)."""
     raw = os.environ.get("LLM_SCORE_BATCH", "").strip()
     if raw:
         try:
             return max(1, int(raw))
         except ValueError:
             pass
-    return 3 if llm_backend.active() else 8
+    return 3 if llm_backend.active() and not subscription_llm.enabled() else 8
 
 
 def get_viral_clips(transcript_result, video_duration, viewer_clips=None):
@@ -3245,7 +3249,7 @@ def get_viral_clips(transcript_result, video_duration, viewer_clips=None):
             print("❌ Error: GEMINI_API_KEY not found in environment variables "
                   "(set it, or point LLM_BASE_URL at an OpenAI-compatible server).")
             return None
-        client = genai.Client(api_key=api_key)
+        client = subscription_llm.client_for(api_key, genai.Client)
         model_name = os.environ.get("GEMINI_MODEL") or 'gemini-3.1-flash-lite'
         if llm_route.wants("clips"):
             print(f"\U0001f916  Text passes routed to xAI ({llm_route.model_name()}), "
@@ -3626,7 +3630,7 @@ def get_visual_clips(video_path, video_duration, language="en", viewer_clips=Non
         else:
             print("❌ Error: GEMINI_API_KEY not found.")
         return None
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
     model_name = os.environ.get("GEMINI_MODEL") or 'gemini-3.1-flash-lite'
 
     # The vision path has no scoring windows to derive a count from, so the

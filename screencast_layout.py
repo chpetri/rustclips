@@ -32,6 +32,7 @@ the face classifier sent to GENERAL are taken as the screen (``fallback_ranges``
 because the job was declared a screencast and GENERAL is the one layout that
 shrinks a screen into an unreadable strip.
 """
+import subscription_llm
 import json
 import os
 
@@ -389,7 +390,7 @@ def detect_content_ranges(video_path, scenes, fps):
         for n, (_, jpg) in enumerate(keep):
             parts.append(f"Shot {n}:")
             parts.append(genai_types.Part.from_bytes(data=jpg, mime_type="image/jpeg"))
-        client = genai.Client(api_key=api_key)
+        client = subscription_llm.client_for(api_key, genai.Client)
         response = client.models.generate_content(
             model=model_name,
             contents=parts + [gemini_worker.SHOT_CONTENT_PROMPT],

@@ -20,6 +20,7 @@ hook stands. Never raises: a hook problem must never cost the clip.
 """
 from __future__ import annotations
 
+import subscription_llm
 import json
 import os
 from typing import Optional
@@ -127,7 +128,7 @@ def _ask_gemini(frames, prompt, api_key):
     from google.genai import types as genai_types
     import gemini_worker
 
-    client = genai.Client(api_key=api_key)
+    client = subscription_llm.client_for(api_key, genai.Client)
     model_name = os.environ.get("GEMINI_MODEL") or "gemini-3.1-flash-lite"
     parts = [genai_types.Part.from_bytes(data=b, mime_type="image/jpeg") for b in frames]
     response = client.models.generate_content(

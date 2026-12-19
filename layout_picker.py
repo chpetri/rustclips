@@ -41,6 +41,7 @@ whole-video mode already has, at 2.2s per clip instead of ~15s.
 Off by default (``AUTO_LAYOUT=1``). A caller that already switched layouts on
 by hand wins: this only ever ADDS, so an explicit choice is never overridden.
 """
+import subscription_llm
 import json
 import os
 import threading
@@ -282,7 +283,7 @@ def pick(video_path, video_duration, frames=None):
             print("   ⚠️ No readable frames — keeping the default layout.")
             return "none"
 
-        client = genai.Client(api_key=api_key)
+        client = subscription_llm.client_for(api_key, genai.Client)
         parts = [genai_types.Part.from_bytes(data=b, mime_type="image/jpeg")
                  for b in frames]
         response = client.models.generate_content(

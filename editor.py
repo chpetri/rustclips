@@ -1,3 +1,4 @@
+import subscription_llm
 import os
 import json
 import llm_route  # LLM_ROUTE_TEXT: optional xAI for the text-only JSON calls
@@ -28,7 +29,7 @@ class EditPlan(BaseModel):
 
 class VideoEditor:
     def __init__(self, api_key):
-        self.client = genai.Client(api_key=api_key)
+        self.client = subscription_llm.client_for(api_key, genai.Client)
         self.model_name = (
             os.environ.get("GEMINI_MODEL_EDITOR")
             or os.environ.get("GEMINI_MODEL")

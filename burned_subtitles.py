@@ -22,6 +22,7 @@ less, it never changes a layout.
 Off with ``SUBTITLE_BAND_CHECK=0``. Any failure means "no subtitles": the clip
 renders exactly as it did before this module existed.
 """
+import subscription_llm
 import json
 import os
 
@@ -123,7 +124,7 @@ def detect(video_path, frames=None):
         frames = frames if frames is not None else layout_picker.sample_frames(video_path)
         if not frames:
             return None
-        client = genai.Client(api_key=api_key)
+        client = subscription_llm.client_for(api_key, genai.Client)
         parts = [genai_types.Part.from_bytes(data=b, mime_type="image/jpeg")
                  for b in frames]
         response = client.models.generate_content(
