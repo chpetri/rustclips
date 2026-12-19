@@ -63,6 +63,28 @@ reach the host's loopback: bind Hermes to the Docker bridge
 `0.0.0.0`, so it is reachable from containers but not from your network.
 Running rustclips without Docker avoids this entirely.
 
+## Google AI Pro: Gemini credits
+
+If your subscription is Google AI Pro or Ultra you may not need Hermes at all.
+As of December 2026 these plans include monthly Google Cloud credits for the
+Gemini API (reported as $10 a month for Pro, more for Ultra; check your own
+account). In [Google AI Studio](https://aistudio.google.com), signed in as the
+plan's primary subscriber, open "Claim monthly credits": one dialog sets up a
+project, Prepay billing (usually a $5 minimum top-up), redeems the credits and
+links an API key. Then:
+
+```bash
+GEMINI_API_KEY=<the AI Studio key>
+# LLM_PROVIDER stays unset
+```
+
+This runs the original pipeline, including Gemini's native video understanding
+for silent footage and the AI editor, and AI thumbnails. At the model prices in
+`clip_selection.MODEL_PRICES` a transcript pass costs a few cents per hour of
+video, so the credits go a long way, but once they are used up the Prepay
+balance pays per token. Leave automatic top-up off, set a budget alert in the
+Google Cloud console, and restrict the key to the Gemini API.
+
 ## What runs where
 
 | Stage | Subscription mode |

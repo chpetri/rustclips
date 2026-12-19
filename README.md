@@ -80,6 +80,12 @@ in `dashboard/`.
 Your existing Gemini key still works: leave `LLM_PROVIDER` unset and rustclips
 behaves like OpenShorts.
 
+**Have Google AI Pro or Ultra?** Those plans include monthly Gemini API credits
+that you claim in Google AI Studio. Put that key in `GEMINI_API_KEY`, leave
+`LLM_PROVIDER` unset, and the original Gemini pipeline (with native video
+understanding) runs on your plan's credits. See
+[docs/subscription-mode.md](docs/subscription-mode.md#google-ai-pro-gemini-credits).
+
 ## Roadmap
 
 - Learn from real numbers: feed the views and retention of published clips back
